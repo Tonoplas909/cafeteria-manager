@@ -18,7 +18,7 @@ const NAV = [
   ['admin', 'Admin', SlidersIcon, true], // admin only
 ];
 
-const EMPTY = { staff: [], inventory: [], calendars: [], days: [], weekly: [], exceptions: [] };
+const EMPTY = { staff: [], inventory: [], calendars: [], days: [], weekly: [], weeks: [], exceptions: [] };
 
 export default function App() {
   // undefined = still checking, null = signed out
@@ -116,8 +116,12 @@ function Signed({ session }) {
     adjustStock: run(api.adjustStock),
     importProducts: run(api.importProducts),
     setTargets: run(api.setTargets),
+    setStocks: run(api.setStocks),
+    setPrices: run(api.setPrices),
     // services (one a day, identified by its date)
     setOpeningHours: run(api.setOpeningHours),
+    setServiceWeek: run(api.setServiceWeek),
+    clearServiceWeek: run(api.clearServiceWeek),
     setServiceDay: run(api.setServiceDay),
     clearServiceDay: run(api.clearServiceDay),
     assignService: run(api.assignService),
@@ -191,7 +195,7 @@ function Signed({ session }) {
               <button className="btn btn-secondary" onClick={() => setInfo(null)}>{t('Dismiss')}</button>
             </div>
           )}
-          {status === 'loading' && <p className="text-muted">{t('Loading…')}</p>}
+          {status === 'loading' && <p className="text-muted loading">{t('Loading…')}</p>}
           {status === 'ready' && screen === 'schedule' && (
             <Schedule
               days={data.days}
@@ -200,6 +204,8 @@ function Signed({ session }) {
               loadedPage={data.page}
               onPage={goToPage}
               weekly={data.weekly}
+              weeks={data.weeks}
+              exceptions={data.exceptions}
               staff={data.staff}
               me={me}
               isAdmin={isAdmin}
@@ -207,7 +213,15 @@ function Signed({ session }) {
             />
           )}
           {status === 'ready' && screen === 'inventory' && (
-            <Inventory inventory={data.inventory} adjustStock={actions.adjustStock} importProducts={actions.importProducts} setTargets={actions.setTargets} canEdit={isAdmin} />
+            <Inventory
+              inventory={data.inventory}
+              adjustStock={actions.adjustStock}
+              importProducts={actions.importProducts}
+              setTargets={actions.setTargets}
+              setStocks={actions.setStocks}
+              setPrices={actions.setPrices}
+              canEdit={isAdmin}
+            />
           )}
           {status === 'ready' && screen === 'calendar' && <MyCalendar mine={myCalendar} actions={actions} />}
           {status === 'ready' && screen === 'admin' && isAdmin && (

@@ -1,0 +1,305 @@
+/* Cafet'MIAGE public page: opening days and stock, one tab each. Dark, readable from across
+   the room, and on a phone. Colours are the app's MIAGE palette. */
+
+@font-face {
+  font-family: 'Barlow Condensed'; font-style: normal; font-weight: 800; font-display: swap;
+  src: url('fonts/barlow-condensed-800-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Condensed'; font-style: normal; font-weight: 800; font-display: swap;
+  src: url('fonts/barlow-condensed-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Figtree'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Figtree'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ink: #0e1a2b;
+  --tile: #17263c;
+  --line: #2a3b54;
+  --text: #ffffff;
+  --muted: #a7b4c4;
+  --cyan: #3bb5cb;
+  --amber: #f4a43a;
+  --green: #4ade80;
+  --green-bg: #11382a;
+  --green-line: #2b7a52;
+  --heading: 'Barlow Condensed', system-ui, sans-serif;
+  --body: 'Figtree', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0; min-height: 100vh; background: var(--ink); color: var(--text);
+  font-family: var(--body); font-size: 16px; line-height: 1.4;
+}
+a { color: var(--cyan); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+/* a class that sets "display" must not keep a hidden element on screen */
+[hidden] { display: none !important; }
+
+/* page: the tabs and the language, then the page of the selected tab.
+   overflow-x: clip keeps a tab that slides in from the side from scrolling the page sideways. */
+.pc { max-width: 1200px; margin: 0 auto; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 22px; overflow-x: clip; }
+.pc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.pc-tabs {
+  position: relative; display: flex; gap: 6px; padding: 6px;
+  background: var(--tile); border: 2px solid var(--line); border-radius: 999px;
+}
+.pc-tab {
+  position: relative; z-index: 1;
+  appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  min-height: 44px; padding: 0 24px; border-radius: 999px;
+  font-family: var(--heading); font-weight: 800; font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+.pc-tab:hover { color: var(--text); }
+.pc-tab[aria-selected="true"] { background: var(--cyan); color: var(--ink); }
+.pc-tab:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* the pill that slides under the selected tab (tabs.js); until it is there, the tab paints itself */
+.pc-pill {
+  position: absolute; top: 0; left: 0; z-index: 0; width: 0; height: 0; border-radius: 999px;
+  background: var(--cyan); pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.pc-pill.is-still { transition: none; }
+.pc-tabs.has-pill .pc-tab[aria-selected="true"] { background: transparent; }
+
+/* FR / EN */
+.pc-lang { display: flex; gap: 4px; padding: 4px; background: var(--tile); border: 2px solid var(--line); border-radius: 999px; }
+.pc-lang-btn {
+  appearance: none; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  min-width: 44px; min-height: 36px; padding: 0 12px; border-radius: 999px;
+  font-family: var(--heading); font-weight: 800; font-size: 18px; letter-spacing: 0.06em;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.pc-lang-btn:hover { color: var(--text); }
+.pc-lang-btn[aria-pressed="true"] { background: var(--text); color: var(--ink); }
+.pc-lang-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* a tab slides in from the side of its label while it fades in */
+@keyframes pc-in-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes pc-in-left { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+.pc-in-right { animation: pc-in-right 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.pc-in-left { animation: pc-in-left 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ps, .po { display: flex; flex-direction: column; min-width: 0; }
+.ps { gap: 20px; }
+.po { gap: 22px; }
+
+/* ---- Stock ---- */
+/* header */
+.ps-head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.ps-brand { display: flex; align-items: center; gap: 16px; flex: 1 1 auto; min-width: 0; }
+.ps-logo { width: 56px; height: 64px; object-fit: contain; padding: 4px; background: #fff; border-radius: 12px; flex: none; }
+.ps-name { font-family: var(--heading); font-weight: 800; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan); }
+.ps-title {
+  margin: 0; font-family: var(--heading); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(32px, 4.4vw, 64px); line-height: 1; letter-spacing: 0.01em;
+}
+.ps-clock { text-align: right; }
+.ps-time { font-family: var(--heading); font-weight: 800; font-size: clamp(34px, 4vw, 60px); line-height: 1; font-variant-numeric: tabular-nums; }
+.ps-date { color: var(--muted); font-size: 15px; }
+.ps-michel { width: 170px; height: auto; flex: none; }
+
+/* summary and messages */
+.ps-notice {
+  margin: 0; padding: 14px 18px; border-radius: 14px;
+  background: #13324a; border: 2px solid var(--cyan); color: #dbeef3; font-size: 17px; line-height: 1.45;
+}
+.ps-notice strong { color: #fff; }
+.ps-screen .ps-notice { font-size: 22px; }
+.ps-summary { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 16px; }
+.ps-count { display: inline-flex; align-items: center; gap: 8px; }
+.ps-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.ps-dot.is-ok { background: var(--cyan); }
+.ps-dot.is-low { background: var(--amber); }
+.ps-dot.is-out { background: #64748b; }
+.ps-alert { margin: 0; padding: 12px 16px; border-radius: 12px; background: #4a2a0c; color: #ffd9a8; font-weight: 600; }
+.ps-empty { margin: 40px 0; text-align: center; color: var(--muted); font-size: 20px; }
+
+/* products */
+.ps-groups { display: flex; flex-direction: column; gap: 26px; }
+.ps-cat {
+  margin: 0 0 12px; font-family: var(--heading); font-weight: 800; text-transform: uppercase;
+  font-size: 26px; letter-spacing: 0.03em; color: var(--muted);
+}
+.ps-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.ps-item {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  padding: 16px 18px; border-radius: 18px; background: var(--tile);
+  border: 2px solid var(--line); border-left-width: 8px;
+}
+/* when the stock tab comes up (stock.js): the cards rise one after the other */
+.ps-item.is-entering { animation: ps-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+@keyframes ps-rise { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+.ps-item.is-ok { border-left-color: var(--cyan); }
+.ps-item.is-low { border-left-color: var(--amber); }
+.ps-item.is-out { border-left-color: #64748b; opacity: 0.55; }
+.ps-item-name { font-weight: 700; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.ps-item-qty { font-family: var(--heading); font-weight: 800; font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ps-item.is-ok .ps-item-qty { color: var(--cyan); }
+.ps-item.is-low .ps-item-qty { color: var(--amber); }
+.ps-item.is-out .ps-item-qty { color: var(--muted); }
+.ps-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.ps-badge { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.ps-badge.is-ok { background: #123f48; color: #9ddae5; }
+.ps-badge.is-low { background: #4a2f0c; color: #fbd29a; }
+.ps-badge.is-out { background: #2c3644; color: #cbd5e1; }
+.ps-price { font-weight: 700; font-size: 17px; }
+
+.ps-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; color: var(--muted); font-size: 14px; padding-top: 6px; }
+
+/* ---- Opening days ---- */
+/* header */
+.po-head { display: flex; align-items: center; gap: 24px; }
+.po-brand { display: flex; align-items: center; gap: 16px; flex: 1 1 auto; min-width: 0; }
+.po-logo { width: 56px; height: 64px; object-fit: contain; padding: 4px; background: #fff; border-radius: 12px; flex: none; }
+.po-name { font-family: var(--heading); font-weight: 800; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cyan); }
+.po-title {
+  margin: 0; font-family: var(--heading); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(32px, 4.4vw, 60px); line-height: 1; letter-spacing: 0.01em;
+}
+.po-michel { width: 130px; height: auto; flex: none; }
+
+/* today */
+.po-today {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 4px 20px;
+  padding: 20px 22px; border-radius: 18px; background: var(--tile); border: 2px solid var(--line); border-left-width: 10px;
+}
+.po-today-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.po-today.is-soon { border-left-color: var(--cyan); }
+.po-today.is-over, .po-today.is-closed { border-left-color: #64748b; }
+.po-today-label { font-family: var(--heading); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-size: 18px; }
+.po-today-status { font-family: var(--heading); font-weight: 800; text-transform: uppercase; font-size: clamp(28px, 3.6vw, 44px); line-height: 1.05; }
+.po-today-detail { color: var(--text); font-size: 17px; }
+
+/* before the opening: the time left */
+.po-today.is-soon .po-today-status { color: var(--cyan); }
+.po-today-count {
+  font-family: var(--heading); font-weight: 800; font-size: clamp(52px, 8vw, 96px); line-height: 1;
+  letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--text);
+}
+
+/* during the service: green, with a pulsing dot */
+.po-today.is-open { background: var(--green-bg); border-color: var(--green-line); border-left-color: var(--green); }
+.po-today.is-open .po-today-label { color: #9fdcb9; }
+.po-today.is-open .po-today-status { color: var(--green); }
+.po-today.is-open .po-today-status::before {
+  content: ''; display: inline-block; width: 0.38em; height: 0.38em; margin-right: 0.45em; vertical-align: 0.08em;
+  border-radius: 50%; background: var(--green); animation: po-pulse 1.8s ease-out infinite;
+}
+@keyframes po-pulse {
+  from { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65); }
+  to { box-shadow: 0 0 0 0.3em rgba(74, 222, 128, 0); }
+}
+
+/* service finished: a quieter line */
+.po-today.is-over .po-today-status { font-size: clamp(22px, 2.6vw, 30px); color: var(--muted); }
+
+/* closed day: the next opening, made prominent */
+.po-next {
+  align-self: flex-start; max-width: 100%; margin-top: 8px; padding: 14px 20px 16px; border-radius: 14px;
+  background: #13324a; border: 2px solid var(--cyan); display: flex; flex-direction: column; gap: 4px;
+}
+.po-next-label { font-family: var(--heading); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 17px; color: var(--cyan); }
+.po-next-day { font-family: var(--heading); font-weight: 800; text-transform: uppercase; font-size: clamp(30px, 4.4vw, 54px); line-height: 1.05; overflow-wrap: anywhere; }
+.po-next-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.po-next-hours { font-family: var(--heading); font-weight: 800; font-size: clamp(24px, 3vw, 32px); color: var(--cyan); font-variant-numeric: tabular-nums; }
+.po-next-in { padding: 3px 12px; border-radius: 999px; background: var(--cyan); color: var(--ink); font-size: 14px; font-weight: 700; }
+
+.po-notice { margin: 0; color: var(--muted); font-size: 15px; }
+.po-notice strong { color: var(--text); }
+.po-alert { margin: 0; padding: 12px 16px; border-radius: 12px; background: #4a2a0c; color: #ffd9a8; font-weight: 600; }
+.po-empty { margin: 40px 0; text-align: center; color: var(--muted); font-size: 20px; }
+
+/* weeks: Monday to Sunday */
+.po-weeks { display: flex; flex-direction: column; gap: 26px; }
+.po-week-title {
+  margin: 0 0 12px; font-family: var(--heading); font-weight: 800; text-transform: uppercase;
+  font-size: 24px; letter-spacing: 0.03em; color: var(--muted);
+}
+.po-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.po-day {
+  position: relative; min-width: 0; min-height: 118px; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 12px 14px; border-radius: 14px; background: var(--tile); border: 2px solid var(--line);
+}
+.po-day-head { display: flex; flex-direction: column; gap: 2px; }
+.po-day-name { font-weight: 700; font-size: 15px; }
+.po-day-num { color: var(--muted); font-size: 14px; }
+.po-day-hours { font-family: var(--heading); font-weight: 800; font-size: 22px; line-height: 1.05; color: var(--cyan); font-variant-numeric: tabular-nums; }
+.po-day-closed { color: var(--muted); font-size: 15px; font-weight: 600; }
+.po-day.is-open { border-top: 6px solid var(--cyan); }
+.po-day.is-closed { background: transparent; border-style: dashed; }
+.po-day.is-off { background: transparent; border: 2px dashed var(--amber); }
+.po-day.is-off .po-day-closed { color: var(--amber); }
+.po-day.is-none { background: transparent; border-color: transparent; opacity: 0.35; }
+.po-day.is-today { box-shadow: 0 0 0 3px var(--text); }
+.po-tag { align-self: flex-start; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #4a2f0c; color: #fbd29a; }
+.po-tag-today { background: var(--text); color: var(--ink); }
+
+.po-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; color: var(--muted); font-size: 14px; padding-top: 6px; }
+
+/* the screen in front of the café (?ecran): stock only, no tabs, bigger, no cursor */
+.ps-screen { max-width: none; padding: 28px 40px 40px; cursor: none; }
+.ps-screen .pc-bar { display: none; }
+.ps-screen .ps-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.ps-screen .ps-item-name { font-size: 24px; }
+.ps-screen .ps-item-qty { font-size: 68px; }
+.ps-screen .ps-michel { width: 220px; }
+
+/* tablets: the week wraps to fewer columns */
+@media (max-width: 960px) {
+  .po-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* phones */
+@media (max-width: 640px) {
+  .pc { padding: 16px 14px 24px; gap: 16px; }
+  /* the language on its own line above the tabs, in both languages: the layout does not jump on a switch */
+  .pc-bar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; }
+  .pc-lang { order: -1; align-self: flex-end; }
+  .pc-tab { flex: 1 1 0; padding: 0 12px; font-size: 18px; }
+  .ps { gap: 16px; }
+  .po { gap: 18px; }
+  /* stock */
+  .ps-head { gap: 12px; }
+  .ps-logo { width: 44px; height: 50px; }
+  .ps-michel { display: none; }
+  .ps-clock { width: 100%; text-align: left; display: flex; align-items: baseline; gap: 10px; }
+  .ps-time { font-size: 26px; }
+  .ps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ps-item { padding: 12px; border-radius: 14px; border-left-width: 6px; }
+  .ps-item-name { font-size: 16px; }
+  .ps-item-qty { font-size: 40px; }
+  .ps-cat { font-size: 22px; }
+  /* opening days: one day per line */
+  .po-logo { width: 44px; height: 50px; }
+  .po-michel { width: 76px; }
+  .po-today { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .po-today-label { font-size: 15px; }
+  .po-next { align-self: stretch; padding: 12px 16px 14px; }
+  .po-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .po-day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 12px 14px; }
+  .po-day.is-open { border-top-width: 2px; border-left: 6px solid var(--cyan); }
+  .po-day.is-none { display: none; }
+  .po-day-head { flex-direction: row; align-items: baseline; gap: 8px; flex: 1 1 auto; }
+  .po-day-hours { font-size: 20px; }
+  .po-week-title { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto; }
+  .pc-pill, .pc-tab, .pc-lang-btn { transition: none; }
+  .pc-in-right, .pc-in-left { animation: none; }
+  .po-today.is-open .po-today-status::before { animation: none; }
+  .ps-item.is-entering { animation: none; }
+}

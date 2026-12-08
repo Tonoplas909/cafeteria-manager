@@ -89,6 +89,10 @@
 
 /* Dialogs */
 .dialog form { display: contents; }
+/* A dialog taller than the screen scrolls inside itself (the fixed backdrop can't scroll),
+   with the buttons kept in view at the bottom. */
+.dialog { max-height: calc(100dvh - 2 * var(--space-4)); overflow-y: auto; overscroll-behavior: contain; }
+.dialog-actions { position: sticky; bottom: 0; z-index: 1; margin-bottom: calc(-1 * var(--space-4)); padding: var(--space-2) 0 var(--space-4); background: var(--color-surface); }
 .dialog .field { display: flex; flex-direction: column; }
 /* Checkboxes: rounded, terracotta when checked, and the whole row is a pill you can click. */
 input[type='checkbox'] {
@@ -166,6 +170,21 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 .shift-people { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 .shift-person { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .shift-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* menu button: a short list of actions under one button */
+.menu { position: relative; display: inline-flex; }
+.menu-list {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; min-width: 100%; width: max-content;
+  display: flex; flex-direction: column; padding: 6px;
+  background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--radius-sm);
+}
+.menu-item {
+  text-align: left; font: inherit; font-size: 15px; color: var(--color-text);
+  background: transparent; border: 0; border-radius: 6px; padding: 10px 12px; cursor: pointer;
+}
+.menu-item:hover, .menu-item:focus-visible { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.menu-item:focus-visible { outline-offset: -2px; }
+.menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 select.input { appearance: auto; }
 .steps { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--space-2); font-size: 14px; color: var(--color-neutral-700); max-width: 64ch; }
@@ -259,7 +278,12 @@ button.cal-cell:focus-visible { outline: 2px solid var(--color-accent); outline-
   text-transform: uppercase; letter-spacing: 0.01em; min-width: 13ch; text-align: center;
 }
 .cal-nav .btn-icon { width: 44px; height: 44px; }
-.cal-grid.is-loading { opacity: 0.55; transition: opacity 0.15s; }
+.cal-weeks { display: flex; flex-direction: column; gap: var(--space-2); }
+.cal-weeks.is-loading { opacity: 0.55; transition: opacity 0.15s; }
+.cal-week { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.cal-week-bar { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-height: 36px; }
+.cal-week-title { font-weight: 600; font-size: 14px; }
+.cal-week-bar .btn { margin-left: auto; }
 .cal-date { display: flex; align-items: center; gap: 6px; width: 100%; }
 .cal-num { font-family: var(--font-heading); font-weight: var(--font-heading-weight); font-size: 20px; line-height: 1; }
 .cal-today {

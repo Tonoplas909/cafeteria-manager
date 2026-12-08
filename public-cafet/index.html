@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // Served as …/cafet (no slash), the relative links below would point one level up.
+      if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cafet'MIAGE — jours d'ouverture et stock</title>
+    <meta name="description" content="Les jours d'ouverture de la Cafet'MIAGE et son stock, mis à jour à la main par l'équipe au début de chaque service (pas en temps réel)." />
+    <meta name="theme-color" content="#0E1A2B" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="pc" id="page">
+      <div class="pc-bar">
+        <div class="pc-tabs" role="tablist" aria-label="Rubriques" data-i18n-label="tabs.label">
+          <button type="button" role="tab" class="pc-tab" id="tab-horaires" aria-controls="panel-horaires" aria-selected="true" data-i18n="tab.horaires">Jours d'ouverture</button>
+          <button type="button" role="tab" class="pc-tab" id="tab-stock" aria-controls="panel-stock" aria-selected="false" tabindex="-1" data-i18n="tab.stock">Stock</button>
+        </div>
+        <div class="pc-lang" role="group" aria-label="Langue" data-i18n-label="lang.label">
+          <button type="button" class="pc-lang-btn" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+          <button type="button" class="pc-lang-btn" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <!-- Jours d'ouverture -->
+      <section class="po" id="panel-horaires" role="tabpanel" aria-labelledby="tab-horaires">
+        <header class="po-head">
+          <div class="po-brand">
+            <img src="assets/miage-logo.png" alt="" class="po-logo" width="56" height="64" />
+            <div>
+              <div class="po-name">Cafet'MIAGE</div>
+              <h1 class="po-title" data-i18n="opening.title">Jours d'ouverture</h1>
+            </div>
+          </div>
+          <img src="assets/michel-megaphone.webp" alt="" class="po-michel" width="160" height="180" />
+        </header>
+
+        <section class="po-today" id="opening-today" hidden>
+          <div class="po-today-label" data-i18n="opening.today">Aujourd'hui</div>
+          <div class="po-today-main">
+            <!-- only the status is announced (when the state changes), not the ticking countdown -->
+            <div class="po-today-status" id="opening-today-status" aria-live="polite"></div>
+            <div class="po-today-count" id="opening-today-count" role="timer" hidden></div>
+            <div class="po-today-detail" id="opening-today-detail"></div>
+            <div class="po-next" id="opening-next" hidden></div>
+          </div>
+        </section>
+
+        <p class="po-notice">
+          <strong data-i18n="opening.noticeLead">Les jours d'ouverture changent d'une semaine à l'autre.</strong>
+          <span data-i18n="opening.noticeBody">Les semaines éloignées sont indicatives tant que l'équipe ne les a pas planifiées : jetez un œil à cette page avant de venir.</span>
+        </p>
+
+        <p class="po-alert" id="opening-alert" role="status" hidden></p>
+        <p class="po-empty" id="opening-empty">Chargement…</p>
+        <main class="po-weeks" id="opening-weeks"></main>
+
+        <footer class="po-foot">
+          <span id="opening-foot">Page actualisée automatiquement</span>
+        </footer>
+      </section>
+
+      <!-- Stock -->
+      <section class="ps" id="panel-stock" role="tabpanel" aria-labelledby="tab-stock" hidden>
+        <header class="ps-head">
+          <div class="ps-brand">
+            <img src="assets/miage-logo.png" alt="" class="ps-logo" width="56" height="64" />
+            <div>
+              <div class="ps-name">Cafet'MIAGE</div>
+              <h1 class="ps-title" data-i18n="stock.title">Stock du service</h1>
+            </div>
+          </div>
+          <div class="ps-clock" aria-hidden="true">
+            <div class="ps-time" id="stock-time">--:--</div>
+            <div class="ps-date" id="stock-date"></div>
+          </div>
+          <img src="assets/michel-chef.webp" alt="" class="ps-michel" width="200" height="140" />
+        </header>
+
+        <p class="ps-notice">
+          <strong data-i18n="stock.noticeLead">Ce n'est pas le stock en temps réel.</strong>
+          <span data-i18n="stock.noticeBody">L'équipe le met à jour à la main au début de chaque service : en cours de service, il peut en rester moins que ce qui est affiché.</span>
+        </p>
+        <p class="ps-summary" id="stock-summary" hidden></p>
+        <p class="ps-alert" id="stock-alert" role="status" hidden></p>
+        <p class="ps-empty" id="stock-empty">Chargement…</p>
+        <main class="ps-groups" id="stock-groups"></main>
+
+        <footer class="ps-foot">
+          <span id="stock-foot">Stock mis à jour à la main en début de service</span>
+        </footer>
+      </section>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
+    <script src="tabs.js"></script>
+    <script src="opening.js"></script>
+    <script src="stock.js"></script>
+  </body>
+</html>
